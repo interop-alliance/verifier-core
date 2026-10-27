@@ -254,7 +254,7 @@ interface ProblemDetail {
     { "id": "recognition.profile", "suite": "recognition", "outcome": { "status": "skipped", "reason": "no recognizers configured" } },
     { "id": "cryptographic.proof.signature", "suite": "proof", "outcome": { "status": "success", "message": "Signature verified successfully." } },
     { "id": "cryptographic.proof.unsupported-proofs", "suite": "proof", "fatal": false, "outcome": { "status": "success", "message": "Every proof was checked." } },
-    { "id": "cryptographic.proof.validity-period", "suite": "proof", "outcome": { "status": "success", "message": "The credential is within its validity period." } },
+    { "id": "cryptographic.proof.validity-period", "suite": "proof", "outcome": { "status": "success", "message": "The credential is within its validity period.", "payload": { "start": "2025-01-01T00:00:00Z", "end": "2027-01-01T00:00:00Z" } } },
     { "id": "trust.registry.issuer", "suite": "registry", "outcome": { "status": "success", "message": "Issuer found in registry: DCC Sandbox Registry", "payload": { "matches": [ { "registry": { "name": "DCC Sandbox Registry", "type": "dcc-legacy", "url": "https://digitalcredentials.github.io/sandbox-registry/registry.json" }, "entity": { "name": "Example University", "url": "https://example.edu", "raw": { "name": "Example University", "url": "https://example.edu" } } } ], "uncheckedRegistries": [] } } },
     { "id": "cryptographic.status.bitstring", "suite": "status", "outcome": { "status": "success", "message": "Credential status is valid (not revoked or suspended)." } },
     { "id": "cryptographic.status.list-issuer", "suite": "status", "fatal": false, "outcome": { "status": "success", "message": "Every status list is issued by the credential's issuer." } }

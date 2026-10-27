@@ -483,8 +483,9 @@ top-level result only when the producing call ran with `timing: true`. Additive
   credentialStatus").
 - **`payload`** is an optional, check-specific data result on a `success` or
   `failure` outcome. It is what the check learned, so consumers need not parse
-  it back out of the prose. Today only `registry.issuer` emits one
-  (`RegistryCheckPayload`).
+  it back out of the prose. `registry.issuer` emits a `RegistryCheckPayload`;
+  `proof.validity-period` emits a `ValidityPeriodPayload` (the stated dates as
+  `start` / `end`, each absent when not stated) on every success and failure.
 
 ### Default suites
 

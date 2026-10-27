@@ -29,6 +29,16 @@ export function vcVersionOf(context: unknown): 'v1' | 'v2' | null {
 }
 
 /**
+ * The credential properties that state its validity period, by VC data
+ * model version: `issuanceDate` / `expirationDate` for v1, `validFrom` /
+ * `validUntil` for v2.
+ */
+export const VALIDITY_PROPERTIES = {
+  v1: { start: 'issuanceDate', end: 'expirationDate' },
+  v2: { start: 'validFrom', end: 'validUntil' }
+} as const;
+
+/**
  * Whether `@context` includes either VC context anywhere. Inline
  * context objects (JSON-LD context definitions) are ignored.
  */

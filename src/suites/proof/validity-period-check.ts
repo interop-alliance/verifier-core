@@ -2,14 +2,8 @@ import { VerificationCheck, CheckOutcome } from '../../types/check.js';
 import { ProblemDetail } from '../../types/problem-detail.js';
 import { VerificationSubject } from '../../types/subject.js';
 import { VerificationContext } from '../../types/context.js';
-import { vcVersionOf } from '../../util/vc-contexts.js';
+import { VALIDITY_PROPERTIES, vcVersionOf } from '../../util/vc-contexts.js';
 import { dateRejectionProblem } from '../../util/vc-date-messages.js';
-
-/** The credential's start and end date properties, by VC version. */
-const VALIDITY_PROPERTIES = {
-  v1: { start: 'issuanceDate', end: 'expirationDate' },
-  v2: { start: 'validFrom', end: 'validUntil' }
-} as const;
 
 /**
  * Machine-readable `code` values carried on this check's `'skipped'`
@@ -23,10 +17,23 @@ export const VALIDITY_PERIOD_SKIP_CODES = {
 } as const;
 
 /**
- * The date `value` names: `undefined` when the property is absent, `null`
- * when it is present but is not a string naming a date.
+ * What `proof.validity-period` read: the credential's stated start and
+ * end dates, as the credential wrote them, under one name per bound
+ * whichever VC version named them. A bound the credential does not state
+ * is absent, so a consumer deciding whether to show an expiry reads `end`
+ * here rather than the credential's own dates. Carried on every success
+ * and failure outcome, so an expired credential's end date is here too.
  */
-function dateOf(value: unknown): Date | undefined | null {
+export type ValidityPeriodPayload = { start?: string; end?: string };
+
+/**
+ * The date `value` names, with the string as the credential wrote it:
+ * `undefined` when the property is absent, `null` when it is present but
+ * is not a string naming a date.
+ */
+function dateOf(
+  value: unknown
+): { stated: string; date: Date } | undefined | null {
   if (value === undefined) {
     return undefined;
   }
@@ -34,7 +41,7 @@ function dateOf(value: unknown): Date | undefined | null {
     return null;
   }
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
+  return Number.isNaN(date.getTime()) ? null : { stated: value, date };
 }
 
 /**
@@ -53,6 +60,10 @@ function dateOf(value: unknown): Date | undefined | null {
  * rather than passed: there is no validity period to judge. In the
  * default chain `core.vc-structure` has already failed the credential for
  * either, so the skip is seen only when this check runs on its own.
+ *
+ * Every success and failure outcome carries a {@link ValidityPeriodPayload}:
+ * the stated dates under `start` / `end`, each absent when the credential
+ * states none. A pass with an empty payload stated no validity period.
  *
  * It runs after `proof.signature`, so by the time it runs the credential
  * is authentic. Being out of date makes it unusable, so the check is
@@ -101,29 +112,34 @@ export const validityPeriodCheck: VerificationCheck = {
         code: VALIDITY_PERIOD_SKIP_CODES.unparseableDate
       };
     }
-    if (start === undefined && end === undefined) {
-      return { status: 'success', message: 'No validity period stated.' };
+    const payload: ValidityPeriodPayload = {};
+    if (start) {
+      payload.start = start.stated;
+    }
+    if (end) {
+      payload.end = end.stated;
     }
 
     const { now } = context;
     const problems: ProblemDetail[] = [];
-    if (end !== undefined && now > end) {
+    if (end && now > end.date) {
       problems.push(
         dateRejectionProblem('expired', credential, now, properties.end)
       );
     }
-    if (start !== undefined && now < start) {
+    if (start && now < start.date) {
       problems.push(
         dateRejectionProblem('not-yet-valid', credential, now, properties.start)
       );
     }
 
     if (problems.length > 0) {
-      return { status: 'failure', problems };
+      return { status: 'failure', problems, payload };
     }
-    return {
-      status: 'success',
-      message: 'The credential is within its validity period.'
-    };
+    const message =
+      start || end
+        ? 'The credential is within its validity period.'
+        : 'No validity period stated.';
+    return { status: 'success', message, payload };
   }
 };

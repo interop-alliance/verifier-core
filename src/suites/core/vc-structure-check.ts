@@ -2,7 +2,7 @@ import { VerificationCheck, CheckOutcome } from '../../types/check.js';
 import { VerificationSubject } from '../../types/subject.js';
 import { VerificationContext } from '../../types/context.js';
 import { isPlainObject, isUrl } from '../../util/json-shape.js';
-import { vcVersionOf } from '../../util/vc-contexts.js';
+import { VALIDITY_PROPERTIES, vcVersionOf } from '../../util/vc-contexts.js';
 import {
   asEntries,
   checkFirstContextEntry,
@@ -121,16 +121,15 @@ function checkCredentialSubject(
 function checkDates(credential: Record<string, unknown>, report: Report): void {
   const version = vcVersionOf(credential['@context']);
 
-  if (version === 'v1') {
-    if (credential.issuanceDate === undefined) {
-      report(['issuanceDate'], '"issuanceDate" is required.');
-    }
-    checkDateTime(credential, 'issuanceDate', report);
-    checkDateTime(credential, 'expirationDate', report);
-  } else if (version === 'v2') {
-    checkDateTime(credential, 'validFrom', report);
-    checkDateTime(credential, 'validUntil', report);
+  if (!version) {
+    return;
   }
+  const { start, end } = VALIDITY_PROPERTIES[version];
+  if (version === 'v1' && credential[start] === undefined) {
+    report([start], `"${start}" is required.`);
+  }
+  checkDateTime(credential, start, report);
+  checkDateTime(credential, end, report);
 }
 
 /** Report `prop` when it is present and not a dateTime. */

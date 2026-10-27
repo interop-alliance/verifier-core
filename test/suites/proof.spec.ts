@@ -534,17 +534,24 @@ describe('Proof Verification Suite', () => {
 
   describe('validityPeriodCheck', () => {
     const NOW = '2026-10-20T12:00:00.000Z';
+    // A date given as `undefined` is removed, dropping the factory's default
+    // start date.
     const run = (
       version: 'v1' | 'v2',
       dates: Record<string, unknown>,
       at: string = NOW
-    ) =>
-      validityPeriodCheck.execute(
-        createCredentialSubject(
-          CredentialFactory({ version, credential: dates })
-        ),
+    ) => {
+      const credential = CredentialFactory({ version, credential: dates });
+      for (const [name, value] of Object.entries(dates)) {
+        if (value === undefined) {
+          delete credential[name];
+        }
+      }
+      return validityPeriodCheck.execute(
+        createCredentialSubject(credential),
         buildTestContext({ now: new Date(at) })
       );
+    };
     const problemTypes = (outcome: Awaited<ReturnType<typeof run>>) =>
       outcome.status === 'failure' ? outcome.problems.map(p => p.type) : [];
 
@@ -572,7 +579,8 @@ describe('Proof Verification Suite', () => {
             title: 'Credential Expired',
             detail: `Validity ended at 2021-01-01T00:00:00Z (validUntil). Verified at ${NOW}.`
           }
-        ]
+        ],
+        payload: { start: '2020-01-01T00:00:00Z', end: '2021-01-01T00:00:00Z' }
       });
     });
 
@@ -601,6 +609,10 @@ describe('Proof Verification Suite', () => {
     it('reports a v1 credential before issuanceDate as not yet valid', async () => {
       const outcome = await run('v1', { issuanceDate: '2099-01-01T00:00:00Z' });
 
+      expect(outcome).toMatchObject({
+        status: 'failure',
+        payload: { start: '2099-01-01T00:00:00Z' }
+      });
       expect(problemTypes(outcome)).toEqual([
         ProblemTypes.CREDENTIAL_NOT_YET_VALID
       ]);
@@ -626,7 +638,25 @@ describe('Proof Verification Suite', () => {
 
       expect(outcome).toEqual({
         status: 'success',
-        message: 'The credential is within its validity period.'
+        message: 'The credential is within its validity period.',
+        payload: { start: '2020-01-01T00:00:00Z', end: NOW }
+      });
+    });
+
+    it('carries only the stated bound when one date is given', async () => {
+      const startOnly = await run('v2', { validFrom: '2020-01-01T00:00:00Z' });
+      const endOnly = await run('v1', {
+        issuanceDate: undefined,
+        expirationDate: '2099-01-01T00:00:00Z'
+      });
+
+      expect(startOnly).toMatchObject({
+        status: 'success',
+        payload: { start: '2020-01-01T00:00:00Z' }
+      });
+      expect(endOnly).toMatchObject({
+        status: 'success',
+        payload: { end: '2099-01-01T00:00:00Z' }
       });
     });
 
@@ -636,20 +666,28 @@ describe('Proof Verification Suite', () => {
         validUntil: '2021-01-01T00:00:00Z'
       });
 
-      expect(outcome.status).toBe('success');
+      expect(outcome).toMatchObject({
+        status: 'success',
+        payload: { start: '2020-01-01T00:00:00Z' }
+      });
+    });
+
+    it('reports a v2 date name alone on a v1 credential as no validity period', async () => {
+      const outcome = await run('v1', {
+        issuanceDate: undefined,
+        validUntil: '2000-01-01T00:00:00Z'
+      });
+
+      expect(outcome).toMatchObject({ status: 'success', payload: {} });
     });
 
     it('passes a credential that states no validity period', async () => {
-      const credential = CredentialFactory({ version: 'v2' });
-      delete credential.validFrom;
-      const outcome = await validityPeriodCheck.execute(
-        createCredentialSubject(credential),
-        buildTestContext({ now: new Date(NOW) })
-      );
+      const outcome = await run('v2', { validFrom: undefined });
 
       expect(outcome).toEqual({
         status: 'success',
-        message: 'No validity period stated.'
+        message: 'No validity period stated.',
+        payload: {}
       });
     });
 
@@ -683,7 +721,8 @@ describe('Proof Verification Suite', () => {
 
       expect(outcome).toMatchObject({
         status: 'skipped',
-        reason: 'validUntil is not a date, so the validity period cannot be judged.',
+        reason:
+          'validUntil is not a date, so the validity period cannot be judged.',
         code: VALIDITY_PERIOD_SKIP_CODES.unparseableDate
       });
     });

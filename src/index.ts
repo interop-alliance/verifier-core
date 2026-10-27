@@ -81,7 +81,10 @@ export { parseCredential, parsePresentation } from './schemas/index.js';
 export { coreSuite } from './suites/core/index.js';
 export { proofSuite } from './suites/proof/index.js';
 export { SIGNATURE_SKIP_CODES } from './suites/proof/signature-check.js';
-export { VALIDITY_PERIOD_SKIP_CODES } from './suites/proof/validity-period-check.js';
+export {
+  VALIDITY_PERIOD_SKIP_CODES,
+  type ValidityPeriodPayload
+} from './suites/proof/validity-period-check.js';
 export { RUN_SUITES_SKIP_CODES } from './types/check.js';
 export { statusSuite } from './suites/status/index.js';
 export { STATUS_LIST_ISSUER_SKIP_CODES } from './suites/status/list-issuer-check.js';

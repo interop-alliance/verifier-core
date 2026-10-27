@@ -25,6 +25,7 @@
 
 import type { ProblemDetail } from '../types/problem-detail.js';
 import { ProblemTypes } from '../problem-types.js';
+import { VALIDITY_PROPERTIES } from './vc-contexts.js';
 
 const DATE_REJECTIONS = {
   expired: {
@@ -36,7 +37,7 @@ const DATE_REJECTIONS = {
     title: 'Credential Expired',
     verdict: 'Validity ended',
     /** The credential property the rejection reads, VC 2.0 first. */
-    properties: ['validUntil', 'expirationDate']
+    properties: [VALIDITY_PROPERTIES.v2.end, VALIDITY_PROPERTIES.v1.end]
   },
   'not-yet-valid': {
     messages: [
@@ -46,7 +47,7 @@ const DATE_REJECTIONS = {
     type: ProblemTypes.CREDENTIAL_NOT_YET_VALID,
     title: 'Credential Not Yet Valid',
     verdict: 'Validity starts',
-    properties: ['validFrom', 'issuanceDate']
+    properties: [VALIDITY_PROPERTIES.v2.start, VALIDITY_PROPERTIES.v1.start]
   }
 } as const;
 

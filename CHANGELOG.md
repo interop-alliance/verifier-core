@@ -1,5 +1,14 @@
 # @interop/verifier-core CHANGELOG
 
+## 4.1.0 - TBD
+
+### Added
+
+- `proof.validity-period` success and failure outcomes carry a `payload` of the
+  exported type `ValidityPeriodPayload`: the credential's stated dates as
+  `start` and `end`, each absent when not stated, so a consumer reads an expiry
+  from the result rather than from the credential's version-specific dates.
+
 ## 4.0.0 - 2026-10-21
 
 ### Breaking

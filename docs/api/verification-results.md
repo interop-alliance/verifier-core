@@ -300,6 +300,12 @@ non-fatal. A presentation's `result.verified` is the AND of every credential's
   or a stated date is not a date, the check is `skipped` with a `code` from
   `VALIDITY_PERIOD_SKIP_CODES` (`'unknown-vc-version'`, `'unparseable-date'`);
   in the default chain `core.vc-structure` has already failed the credential.
+  Every success and failure outcome carries a `payload` of type
+  `ValidityPeriodPayload`: the credential's stated dates as `start` and `end`
+  (`issuanceDate` / `expirationDate` for v1, `validFrom` / `validUntil` for v2),
+  each absent when not stated. A consumer showing an expiry, or the date an
+  expired credential ended, reads `payload.end` rather than the credential's
+  dates itself; an empty payload means no period was stated.
 - `status.bitstring` is fatal with `halts: false`. After a revocation,
   suspension or a list that could not be trusted, `status.list-issuer` still
   runs. It compares each list whose proof verified, or was rejected only for its
