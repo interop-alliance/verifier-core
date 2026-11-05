@@ -9,6 +9,10 @@ import {
   verifyCredential as vcVerifyCredential,
   verify as vcVerifyPresentation
 } from '@interop/vc';
+import {
+  isDIDResolutionError,
+  isVerificationMethodError
+} from '@interop/data-integrity-core';
 import jsonLdSignatures from '@interop/jsonld-signatures';
 import type {
   IProofDescription,
@@ -87,17 +91,14 @@ function subErrorMessage(e: object): string | undefined {
 /**
  * The `VerificationMethodError` (from `@interop/data-integrity-core`) that
  * `@interop/jsonld-signatures` and the DID drivers throw, or `undefined` for
- * any other sub-error. Matched by `name` only: every code it carries is the
- * same fault, so a code added upstream must not demote it to a bad signature.
+ * any other sub-error. Every code it carries is the same fault, so a code
+ * added upstream must not demote it to a bad signature.
  */
 function verificationMethodError(
   e: object
 ): { verificationMethod?: unknown } | undefined {
-  const inner = unwrapSubError(e) as {
-    name?: string;
-    verificationMethod?: unknown;
-  };
-  return inner.name === 'VerificationMethodError' ? inner : undefined;
+  const inner = unwrapSubError(e);
+  return isVerificationMethodError(inner) ? inner : undefined;
 }
 
 /**
@@ -180,13 +181,12 @@ function isDidWeb(did: string): boolean {
 // `@interop/data-integrity-core`) when the DID could not be resolved. For
 // example, `@interop/did-method-webvh` codes a 404 on the DID log as
 // `notFound`, and any other HTTP error status or transport failure as
-// `internalError`. Matched by `name`, since a duplicate package copy would
-// defeat `instanceof`.
+// `internalError`.
 function isDidUnresolved(errors: object[]): boolean {
   return errors.some(e => {
-    const inner = unwrapSubError(e) as { name?: string; code?: string };
+    const inner = unwrapSubError(e);
     return (
-      inner.name === 'DIDResolutionError' &&
+      isDIDResolutionError(inner) &&
       (inner.code === 'notFound' || inner.code === 'internalError')
     );
   });

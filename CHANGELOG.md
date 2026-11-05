@@ -1,5 +1,16 @@
 # @interop/verifier-core CHANGELOG
 
+## 4.1.1 - TBD
+
+### Changed
+
+- `DIDResolutionError` and `VerificationMethodError` sub-errors are recognized
+  with the `isDIDResolutionError()` and `isVerificationMethodError()` guards
+  from `@interop/data-integrity-core` 8.10.0 instead of local `name` checks.
+- `@interop/data-integrity-core` is a peer dependency rather than a regular
+  dependency, so an application and the verifier share one copy of the error
+  classes and interfaces.
+
 ## 4.1.0 - 2026-10-27
 
 ### Added

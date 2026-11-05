@@ -49,7 +49,6 @@
     "LICENSE.md"
   ],
   "dependencies": {
-    "@interop/data-integrity-core": "^8.9.0",
     "@interop/data-integrity-proof": "^3.4.8",
     "@interop/did-io": "^4.2.2",
     "@interop/did-method-key": "^7.5.1",
@@ -69,8 +68,12 @@
     "klona": "^2.0.6",
     "zod": "^3.24.4"
   },
+  "peerDependencies": {
+    "@interop/data-integrity-core": "^8.10.0"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@interop/data-integrity-core": "^8.10.0",
     "@playwright/test": "^1.60.0",
     "@types/node": "^25.9.1",
     "@vitest/coverage-v8": "^4.1.7",
