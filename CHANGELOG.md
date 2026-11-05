@@ -1,6 +1,6 @@
 # @interop/verifier-core CHANGELOG
 
-## 4.1.1 - TBD
+## 4.1.1 - 2026-11-05
 
 ### Changed
 
