@@ -1,5 +1,11 @@
 # @interop/verifier-core CHANGELOG
 
+## 4.1.2 - TBD
+
+### Fixed
+
+- Update package lock.
+
 ## 4.1.1 - 2026-11-05
 
 ### Changed
