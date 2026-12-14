@@ -895,6 +895,8 @@ suites can emit their own URIs without requiring an entry in any catalog.
 | `@interop/data-integrity-proof`     | DataIntegrityProof wrapper                                                   |
 | `@interop/ed25519-signature`        | Ed25519Signature2020 crypto suite + `eddsaRdfc2022` cryptosuite              |
 | `@interop/ecdsa-signature`          | `ecdsaRdfc2019` cryptosuite (P-256 / P-384)                                  |
+| `@interop/mldsa-signature`          | `mldsa44Jcs2024`, `mldsa65Jcs2024`, `mldsa87Jcs2024` verify cryptosuites     |
+| `@interop/mldsa-multikey`           | ML-DSA key deserialization for the document loader's did:key driver          |
 | `@interop/ed25519-verification-key` | Ed25519 key deserialization (`from`) for the document loader                 |
 | `@interop/security-document-loader` | Bundled JSON-LD context resolution                                           |
 | `@interop/did-io`                   | `CachedResolver` and the `DidMethodDriver` interface for DID resolution      |

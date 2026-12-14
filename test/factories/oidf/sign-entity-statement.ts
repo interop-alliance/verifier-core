@@ -23,7 +23,7 @@ export async function generateSigningKey(
   if (alg === 'ES256') {
     const keyPair = await EcdsaMultikey.generate({ curve: 'P-256' });
     const jwk = await EcdsaMultikey.toJwk({ keyPair });
-    return { alg, kid, signer: keyPair.signer(), jwk: { ...jwk, kid } };
+    return { alg, kid, signer: keyPair.didKeySigner(), jwk: { ...jwk, kid } };
   }
   const keyPair = await Ed25519VerificationKey.generate();
   const { publicKeyJwk } = await keyPair.toJsonWebKey();
