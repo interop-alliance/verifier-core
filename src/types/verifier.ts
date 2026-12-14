@@ -43,8 +43,8 @@ export interface VerifierConfig {
 
   /**
    * Pluggable crypto verification services. Defaults to one
-   * `DataIntegrityCryptoService` covering Ed25519Signature2020 and
-   * EdDSA/RDFC 2022.
+   * `DataIntegrityCryptoService` covering Ed25519Signature2020,
+   * EdDSA/RDFC 2022, ECDSA/RDFC 2019 and ML-DSA-44/65/87 JCS 2024.
    */
   cryptoServices?: CryptoService[];
 

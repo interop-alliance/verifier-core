@@ -34,9 +34,10 @@ Verifies the following versions of W3C Verifiable Credentials:
 - [2.0](https://www.w3.org/TR/vc-data-model-2.0/)
 
 Supports the
-[eddsa-rdfc-2022](https://github.com/digitalbazaar/eddsa-rdfc-2022-cryptosuite)
-and [ecdsa-rdfc-2019](https://www.w3.org/TR/vc-di-ecdsa/) (P-256/P-384 Multikey)
-Data Integrity Proof cryptosuites, and the
+[eddsa-rdfc-2022](https://github.com/digitalbazaar/eddsa-rdfc-2022-cryptosuite),
+[ecdsa-rdfc-2019](https://www.w3.org/TR/vc-di-ecdsa/) (P-256/P-384 Multikey),
+and ML-DSA (`mldsa44-jcs-2024`, `mldsa65-jcs-2024`, `mldsa87-jcs-2024`) Data
+Integrity Proof cryptosuites, and the
 [ed25519-signature-2020 Linked Data Proof](https://github.com/digitalbazaar/ed25519-signature-2020)
 cryptosuites.
 
@@ -190,8 +191,8 @@ interface VerifyCredentialOptions {
 ```
 
 Only `credential` is required. All other fields override sensible defaults
-(security-document-loader, Ed25519 + EdDSA + ECDSA crypto suites, in-memory
-cache). The default document loader resolves `did:key`, `did:web` and
+(security-document-loader, Ed25519 + EdDSA + ECDSA + ML-DSA crypto suites,
+in-memory cache). The default document loader resolves `did:key`, `did:web` and
 `did:webvh` DIDs, fetching `did:web` documents and `did:webvh` logs through
 `httpGetService`. The configured `cryptoServices` verify presentation proofs,
 credential proofs, and the proofs on BitstringStatusListCredentials fetched

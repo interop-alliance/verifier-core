@@ -5,6 +5,7 @@ import {
 import { CachedResolver } from '@interop/did-io';
 import * as didKey from '@interop/did-method-key';
 import { Ed25519VerificationKey } from '@interop/ed25519-verification-key';
+import { MldsaKeyPairClass } from '@interop/mldsa-multikey';
 import { DidWebResolver } from '@interop/did-web-resolver';
 import { DIDResolutionError } from '@interop/data-integrity-core/did';
 import type { DocumentLoader } from '../types/context.js';
@@ -84,6 +85,9 @@ export function documentLoaderFromHttpGet(
   // Without the ECDSA headers, resolving an ecdsa did:key verification method
   // (e.g. an `ecdsa-rdfc-2019` proof) throws `Unsupported multibaseMultikeyHeader`.
   registerDefaultDidKeyHeaders(didKeyDriver);
+  // ML-DSA did:key suites are registered here because the shared helper leaves
+  // them out, which keeps the post-quantum code out of `securityLoader`.
+  didKeyDriver.use({ keyPairClass: MldsaKeyPairClass });
   loader.setDidResolver(resolver);
 
   const handler = {

@@ -1,5 +1,19 @@
 # @interop/verifier-core CHANGELOG
 
+## 4.2.0 - TBD
+
+### Added
+
+- The default crypto suites verify ML-DSA Data Integrity proofs
+  (`mldsa44-jcs-2024`, `mldsa65-jcs-2024`, `mldsa87-jcs-2024`) via
+  `@interop/mldsa-signature`.
+- The default document loader resolves ML-DSA `did:key` DIDs.
+
+### Changed
+
+- The `@interop/data-integrity-core` peer range is `^8.16.0`, matching what the
+  updated `@interop/*` dependencies require.
+
 ## 4.1.2 - 2026-11-05
 
 ### Fixed
